@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manu & Dani — Bajo la Luna</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&display=swap');
+
+  :root {
+    --moon-glow: #fffbe6;
+    --moon-core: #fff8d6;
+    --sky-top: #03071e;
+    --sky-mid: #0d1b3e;
+    --sky-low: #1a2a5e;
+    --fog: rgba(180,200,255,0.08);
+    --mountain-far: #0f1a3a;
+    --mountain-near: #0a1228;
+    --field-back: #0a1f12;
+    --field-front: #071510;
+    --tulip-pink: #e8a0bf;
+    --tulip-rose: #c9547a;
+    --tulip-cream: #f5d0a9;
+    --bear-warm: #c8956c;
+    --bear-dark: #9b6644;
+    --bear-light: #e8b98a;
+    --heart: #ff6b9d;
+    --text-glow: rgba(255,248,214,0.9);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    cursor: default;
+  }
+
+  #scene {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #03071e 0%, #0d1b3e 45%, #1a2a5e 70%, #0e1c20 100%);
+  }
+
+  /* ── STARS ── */
+  #stars-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* ── MOON ── */
+  #moon-wrap {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    cursor: pointer;
+  }
+  #moon {
+    width: clamp(90px,14vw,160px);
+    height: clamp(90px,14vw,160px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #fffef0 0%, #fff8d6 35%, #f5e97a 65%, #e8c840 100%);
+    box-shadow:
+      0 0 30px 10px rgba(255,240,120,0.35),
+      0 0 80px 30px rgba(255,220,80,0.2),
+      0 0 160px 60px rgba(255,200,50,0.12),
+      0 0 320px 120px rgba(255,180,30,0.06);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  #moon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6) 0%, transparent 60%);
+  }
+  #moon::after {
+    content: '';
+    position: absolute;
+    width: 18%; height: 18%;
+    border-radius: 50%;
+    background: rgba(180,160,80,0.35);
+    top: 30%; left: 55%;
+    box-shadow:
+      15px 8px 0 rgba(160,140,60,0.3),
+      -5px 20px 0 8px rgba(170,150,70,0.25);
+  }
+  #moon-wrap:hover #moon {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 40px 16px rgba(255,240,120,0.5),
+      0 0 100px 40px rgba(255,220,80,0.3),
+      0 0 200px 80px rgba(255,200,50,0.15);
+  }
+
+  /* Moon halo rings */
+  .moon-halo {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,240,150,0.08);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: halo-pulse 4s ease-in-out infinite;
+  }
+  .moon-halo:nth-child(1) { width: 130%; height: 130%; animation-delay: 0s; }
+  .moon-halo:nth-child(2) { width: 160%; height: 160%; animation-delay: 1s; border-color: rgba(255,240,150,0.05); }
+  .moon-halo:nth-child(3) { width: 200%; height: 200%; animation-delay: 2s; border-color: rgba(255,240,150,0.03); }
+  @keyframes halo-pulse {
+    0%,100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* ── MOON PHRASE ── */
+  #moon-phrase {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.85);
+    background: rgba(3,7,30,0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,240,150,0.2);
+    border-radius: 20px;
+    padding: clamp(18px,3vw,32px) clamp(24px,4vw,48px);
+    color: var(--moon-glow);
+    font-size: clamp(1rem,2.2vw,1.5rem);
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    text-align: center;
+    max-width: min(480px,85vw);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    z-index: 50;
+    line-height: 1.6;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+    white-space: pre-line;
+  }
+  #moon-phrase.visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+
+  /* ── FOG LAYERS ── */
+  .fog-layer {
+    position: absolute;
+    width: 200%;
+    height: 180px;
+    border-radius: 50%;
+    filter: blur(40px);
+    z-index: 5;
+    pointer-events: none;
+  }
+  .fog-1 {
+    background: radial-gradient(ellipse, rgba(130,170,220,0.12) 0%, transparent 70%);
+    bottom: 38%;
+    left: -25%;
+    animation: fog-drift 18s ease-in-out infinite alternate;
+  }
+  .fog-2 {
+    background: radial-gradient(ellipse, rgba(150,190,240,0.09) 0%, transparent 70%);
+    bottom: 32%;
+    left: -10%;
+    animation: fog-drift 24s ease-in-out infinite alternate-reverse;
+  }
+  .fog-3 {
+    background: radial-gradient(ellipse, rgba(120,160,210,0.08) 0%, transparent 70%);
+    bottom: 26%;
+    left: 5%;
+    animation: fog-drift 30s ease-in-out infinite alternate;
+  }
+  @keyframes fog-drift {
+    from { transform: translateX(0) scaleY(1); }
+    to   { transform: translateX(8%) scaleY(1.15); }
+  }
+
+  /* ── MOUNTAINS ── */
+  #mountains {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 4;
+  }
+  #mountains svg { width: 100%; height: auto; display: block; }
+
+  /* ── GROUND / FIELD ── */
+  #ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 38%;
+    z-index: 6;
+  }
+  #ground svg { width: 100%; height: 100%; display: block; }
+
+  /* ── TREES ── */
+  #trees {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 7;
+    pointer-events: none;
+  }
+  #trees svg { width: 100%; height: auto; display: block; }
+
+  /* ── TULIP FIELD ── */
+  #tulips {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 8;
+    pointer-events: none;
+  }
+  #tulips svg { width: 100%; height: auto; display: block; }
+
+  /* ── BEARS ── */
+  #bears-stage {
+    position: absolute;
+    bottom: clamp(60px,12%,140px);
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .bear-container {
+    position: absolute;
+    bottom: 0;
+    transition: left 1.8s cubic-bezier(0.34,1.2,0.64,1), transform 1.8s cubic-bezier(0.34,1.2,0.64,1);
+  }
+  #bear-manu { left: 18%; }
+  #bear-dani { left: 62%; transform: scaleX(-1); }
+
+  .bear-svg {
+    width: clamp(70px,10vw,120px);
+    height: auto;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
+    animation: bear-breathe 3.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  #bear-dani .bear-svg { animation-delay: 0.8s; }
+
+  @keyframes bear-breathe {
+    0%,100% { transform: scaleY(1) translateY(0); }
+    50%      { transform: scaleY(1.025) translateY(-2px); }
+  }
+
+  /* Hugging state */
+  #bears-stage.hugging #bear-manu { left: 42%; }
+  #bears-stage.hugging #bear-dani { left: 47%; }
+
+  /* ── HEARTS ── */
+  .heart-particle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 25;
+    font-size: clamp(14px,2.5vw,22px);
+    animation: heart-float 3s ease-out forwards;
+  }
+  @keyframes heart-float {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5) rotate(-10deg); }
+    20%  { opacity: 1; transform: translateY(-30px) scale(1.1) rotate(5deg); }
+    80%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.8) rotate(15deg); }
+  }
+
+  /* ── SHOOTING STARS ── */
+  .shooting-star {
+    position: absolute;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #fff, rgba(255,248,200,0.8));
+    z-index: 2;
+    pointer-events: none;
+    animation: shoot 0.9s ease-out forwards;
+  }
+  @keyframes shoot {
+    0%   { opacity: 0; transform: translateX(0) translateY(0) scaleX(0); }
+    10%  { opacity: 1; }
+    100% { opacity: 0; transform: translateX(200px) translateY(80px) scaleX(1); }
+  }
+
+  /* Rain of stars mode */
+  .star-rain {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, rgba(255,240,150,0.5) 50%, transparent 100%);
+    z-index: 2;
+    pointer-events: none;
+    animation: star-fall linear forwards;
+  }
+  @keyframes star-fall {
+    0%   { opacity: 0; transform: translateY(0) scale(0); }
+    10%  { opacity: 1; transform: translateY(0) scale(1); }
+    90%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(var(--fall-dist)); }
+  }
+
+  /* Sparkle burst */
+  .sparkle {
+    position: absolute;
+    width: 6px; height: 6px;
+    pointer-events: none;
+    z-index: 26;
+    animation: sparkle-burst 1.2s ease-out forwards;
+  }
+  .sparkle::before, .sparkle::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,248,200,0.9);
+    border-radius: 2px;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .sparkle::before { width: 100%; height: 2px; }
+  .sparkle::after  { width: 2px; height: 100%; }
+  @keyframes sparkle-burst {
+    0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+    30%  { opacity: 1; transform: scale(1.5) rotate(45deg); }
+    100% { opacity: 0; transform: scale(2.5) rotate(90deg); }
+  }
+
+  /* ── AMBIENT PARTICLES ── */
+  .ambient-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(200,220,255,0.5);
+    pointer-events: none;
+    z-index: 9;
+    animation: particle-drift linear infinite;
+  }
+  @keyframes particle-drift {
+    0%   { opacity: 0; transform: translateY(0) translateX(0); }
+    20%  { opacity: 1; }
+    80%  { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(var(--drift-y)) translateX(var(--drift-x)); }
+  }
+
+  /* ── BUTTONS ── */
+  #controls {
+    position: absolute;
+    bottom: clamp(16px,3vh,32px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: clamp(8px,1.5vw,18px);
+    z-index: 30;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 12px;
+  }
+
+  .btn {
+    position: relative;
+    padding: clamp(10px,1.5vh,14px) clamp(16px,2.5vw,28px);
+    border: 1px solid rgba(255,248,200,0.3);
+    border-radius: 50px;
+    background: rgba(10,20,60,0.55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: rgba(255,248,200,0.92);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.78rem,1.5vw,1rem);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
+                border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    white-space: nowrap;
+  }
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,248,200,0.08), transparent 60%);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,220,80,0.3), rgba(255,100,157,0.2), rgba(180,120,255,0.2));
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-3px) scale(1.04);
+    border-color: rgba(255,248,200,0.6);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 24px rgba(255,220,80,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+    background: rgba(20,35,90,0.7);
+  }
+  .btn:hover::before { opacity: 1; }
+  .btn:hover::after  { opacity: 1; }
+  .btn:active { transform: translateY(-1px) scale(0.99); }
+
+  /* ── TITLE ── */
+  #title-block {
+    position: absolute;
+    top: clamp(14px,3vh,30px);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+  }
+  #title-block h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.1rem,3vw,2rem);
+    color: rgba(255,248,214,0.88);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-shadow: 0 0 30px rgba(255,220,80,0.5), 0 2px 8px rgba(0,0,0,0.8);
+  }
+  #title-block p {
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(0.7rem,1.2vw,0.95rem);
+    color: rgba(255,240,180,0.55);
+    letter-spacing: 0.22em;
+    margin-top: 4px;
+  }
+
+  /* ── BEAR NAME LABELS ── */
+  .bear-label {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.55rem,1vw,0.75rem);
+    letter-spacing: 0.15em;
+    color: rgba(255,240,180,0.7);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    white-space: nowrap;
+    text-shadow: 0 0 10px rgba(255,220,80,0.4);
+    pointer-events: none;
+  }
+  #bear-dani .bear-label {
+    transform: translateX(-50%) scaleX(-1);
+  }
+
+  /* ── MOON CLICK HINT ── */
+  #moon-hint {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    font-size: clamp(0.55rem,0.9vw,0.7rem);
+    color: rgba(255,240,180,0.4);
+    letter-spacing: 0.12em;
+    font-style: italic;
+    white-space: nowrap;
+    animation: hint-pulse 3s ease-in-out infinite;
+  }
+  @keyframes hint-pulse {
+    0%,100% { opacity: 0.4; }
+    50%      { opacity: 0.8; }
+  }
+
+  /* ── MOON LIGHT CONE ── */
+  #moon-light {
+    position: absolute;
+    top: calc(5% + clamp(45px,7vw,80px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 70vh;
+    background: linear-gradient(180deg,
+      rgba(255,240,150,0.06) 0%,
+      rgba(255,230,100,0.025) 50%,
+      transparent 100%);
+    clip-path: polygon(40% 0%, 60% 0%, 90% 100%, 10% 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+
+  <!-- Stars canvas -->
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- Moon light beam -->
+  <div id="moon-light"></div>
+
+  <!-- Title -->
+  <div id="title-block">
+    <h1>Manu &amp; Dani</h1>
+    <p>bajo la luna de medianoche</p>
+  </div>
+
+  <!-- Moon -->
+  <div id="moon-wrap">
+    <div class="moon-halo"></div>
+    <div class="moon-halo"></div>
+    <div class="moon-halo"></div>
+    <div id="moon"></div>
+    <div id="moon-hint">toca la luna 🌙</div>
+  </div>
+
+  <!-- Moon phrase -->
+  <div id="moon-phrase"></div>
+
+  <!-- Fog -->
+  <div class="fog-layer fog-1"></div>
+  <div class="fog-layer fog-2"></div>
+  <div class="fog-layer fog-3"></div>
+
+  <!-- Mountains -->
+  <div id="mountains">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Far mountains -->
+      <defs>
+        <linearGradient id="mtn-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f1a3a"/>
+          <stop offset="100%" stop-color="#0a1228"/>
+        </linearGradient>
+        <linearGradient id="mtn-near" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a1528"/>
+          <stop offset="100%" stop-color="#060e1a"/>
+        </linearGradient>
+        <filter id="mtn-blur">
+          <feGaussianBlur stdDeviation="2"/>
+        </filter>
+      </defs>
+      <!-- Very far layer -->
+      <path filter="url(#mtn-blur)"
+        d="M0,300 L80,220 L160,270 L240,180 L320,240 L400,150 L480,210 L560,130 L640,200 L720,110 L800,180 L880,140 L960,200 L1040,120 L1120,190 L1200,150 L1280,210 L1360,170 L1440,220 L1440,420 L0,420 Z"
+        fill="url(#mtn-far)" opacity="0.7"/>
+      <!-- Far layer -->
+      <path
+        d="M0,330 L100,250 L200,300 L300,200 L400,270 L500,170 L600,240 L700,160 L800,220 L900,175 L1000,240 L1100,190 L1200,250 L1300,200 L1440,270 L1440,420 L0,420 Z"
+        fill="url(#mtn-near)" opacity="0.9"/>
+      <!-- Near silhouette -->
+      <path
+        d="M0,370 L120,310 L240,355 L360,285 L480,340 L600,270 L720,320 L840,280 L960,340 L1080,295 L1200,350 L1320,305 L1440,355 L1440,420 L0,420 Z"
+        fill="#07101f"/>
+    </svg>
+  </div>
+
+  <!-- Ground -->
+  <div id="ground">
+    <svg viewBox="0 0 1440 340" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ground-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a1f12"/>
+          <stop offset="100%" stop-color="#040c08"/>
+        </linearGradient>
+        <!-- Moon light on ground -->
+        <radialGradient id="ground-light" cx="50%" cy="0%" r="60%" fx="50%" fy="0%">
+          <stop offset="0%" stop-color="rgba(255,240,150,0.07)"/>
+          <stop offset="100%" stop-color="transparent"/>
+        </radialGradient>
+      </defs>
+      <rect width="1440" height="340" fill="url(#ground-grad)"/>
+      <rect width="1440" height="340" fill="url(#ground-light)"/>
+      <!-- Gentle rolling hills -->
+      <path d="M0,80 Q180,50 360,75 Q540,100 720,65 Q900,30 1080,70 Q1260,110 1440,80 L1440,340 L0,340 Z"
+        fill="rgba(0,0,0,0.3)"/>
+    </svg>
+  </div>
+
+  <!-- Trees -->
+  <div id="trees">
+    <svg viewBox="0 0 1440 280" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Far bushes / shrubs row -->
+      <g fill="#051a09" opacity="0.9">
+        <ellipse cx="60"   cy="248" rx="38" ry="22"/>
+        <ellipse cx="130"  cy="252" rx="30" ry="18"/>
+        <ellipse cx="200"  cy="245" rx="42" ry="24"/>
+        <ellipse cx="310"  cy="250" rx="35" ry="20"/>
+        <ellipse cx="420"  cy="246" rx="40" ry="22"/>
+        <ellipse cx="530"  cy="251" rx="28" ry="17"/>
+        <ellipse cx="620"  cy="244" rx="44" ry="25"/>
+        <ellipse cx="740"  cy="249" rx="36" ry="21"/>
+        <ellipse cx="860"  cy="245" rx="40" ry="23"/>
+        <ellipse cx="970"  cy="250" rx="32" ry="19"/>
+        <ellipse cx="1070" cy="246" rx="38" ry="22"/>
+        <ellipse cx="1180" cy="251" rx="45" ry="24"/>
+        <ellipse cx="1300" cy="247" rx="36" ry="21"/>
+        <ellipse cx="1400" cy="252" rx="30" ry="18"/>
+      </g>
+      <!-- Tall trees left cluster -->
+      <g fill="#040f06">
+        <!-- Tree 1 -->
+        <rect x="48"  y="160" width="8"  height="90" rx="2"/>
+        <polygon points="52,80  25,195  79,195" />
+        <polygon points="52,115 28,205  76,205" opacity="0.7"/>
+        <!-- Tree 2 -->
+        <rect x="115" y="175" width="6"  height="75" rx="2"/>
+        <polygon points="118,105 96,200 140,200" />
+        <!-- Tree 3 -->
+        <rect x="175" y="168" width="7"  height="82" rx="2"/>
+        <polygon points="179,90 152,198 206,198" />
+        <polygon points="179,130 155,208 203,208" opacity="0.6"/>
+      </g>
+      <!-- Tall trees right cluster -->
+      <g fill="#040f06">
+        <rect x="1250" y="162" width="8"  height="88" rx="2"/>
+        <polygon points="1254,82 1227,195 1281,195" />
+        <polygon points="1254,120 1230,205 1278,205" opacity="0.7"/>
+        <rect x="1318" y="170" width="6"  height="80" rx="2"/>
+        <polygon points="1321,100 1299,202 1343,202" />
+        <rect x="1375" y="165" width="7"  height="85" rx="2"/>
+        <polygon points="1379,88 1352,198 1406,198" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Tulips -->
+  <div id="tulips">
+    <svg viewBox="0 0 1440 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="tpink"  cx="50%" cy="30%" r="60%"><stop offset="0%" stop-color="#f0aacb"/><stop offset="100%" stop-color="#c0547a"/></radialGradient>
+        <radialGradient id="trose"  cx="50%" cy="30%" r="60%"><stop offset="0%" stop-color="#e8c0d8"/><stop offset="100%" stop-color="#a0405e"/></radialGradient>
+        <radialGradient id="tcream" cx="50%" cy="30%" r="60%"><stop offset="0%" stop-color="#f5dba0"/><stop offset="100%" stop-color="#c89040"/></radialGradient>
+        <radialGradient id="twhite" cx="50%" cy="30%" r="60%"><stop offset="0%" stop-color="#e0eaff"/><stop offset="100%" stop-color="#8090c0"/></radialGradient>
+        <!-- Moon shimmer on petals -->
+        <filter id="petal-glow"><feGaussianBlur stdDeviation="1.5" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+      </defs>
+
+      <!-- Grass / stem base -->
+      <rect y="140" width="1440" height="40" fill="#071510"/>
+      <path d="M0,140 Q360,125 720,138 Q1080,151 1440,140 L1440,180 L0,180 Z" fill="#051208"/>
+
+      <!-- Tulips rendered as groups. Each tulip: stem + two petals -->
+      <g id="tulip-field" filter="url(#petal-glow)">
+        <!-- Helper: stem = narrow rect, petals = ellipses angled -->
+      </g>
+    </svg>
+  </div>
+
+  <!-- Bears stage -->
+  <div id="bears-stage">
+    <!-- Bear Manu -->
+    <div class="bear-container" id="bear-manu">
+      <span class="bear-label">Manu 🧸</span>
+      <svg class="bear-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bodyM" cx="45%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#e8b98a"/>
+            <stop offset="60%" stop-color="#c8956c"/>
+            <stop offset="100%" stop-color="#9b6644"/>
+          </radialGradient>
+          <radialGradient id="bellyM" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#f5d5b0"/>
+            <stop offset="100%" stop-color="#e0b088"/>
+          </radialGradient>
+          <radialGradient id="faceM" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#efc090"/>
+            <stop offset="100%" stop-color="#c28860"/>
+          </radialGradient>
+          <radialGradient id="earM" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#e8b080"/>
+            <stop offset="100%" stop-color="#a07050"/>
+          </radialGradient>
+          <radialGradient id="blushM" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,160,140,0.7)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <radialGradient id="noseM" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#6b3c2a"/>
+            <stop offset="100%" stop-color="#3d1e10"/>
+          </radialGradient>
+          <radialGradient id="eyeM" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#4a2e1a"/>
+            <stop offset="60%" stop-color="#2a160a"/>
+            <stop offset="100%" stop-color="#1a0c06"/>
+          </radialGradient>
+          <filter id="moonlightM">
+            <feGaussianBlur stdDeviation="2" result="b"/>
+            <feComposite in="SourceGraphic" in2="b" operator="over"/>
+          </filter>
+          <radialGradient id="gloweyeM" cx="40%" cy="35%" r="55%">
+            <stop offset="0%" stop-color="rgba(255,220,100,0.9)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Shadow -->
+        <ellipse cx="60" cy="138" rx="36" ry="6" fill="rgba(0,0,0,0.4)"/>
+
+        <!-- Body -->
+        <ellipse cx="60" cy="100" rx="38" ry="42" fill="url(#bodyM)"/>
+        <!-- Belly -->
+        <ellipse cx="60" cy="108" rx="22" ry="26" fill="url(#bellyM)" opacity="0.85"/>
+
+        <!-- Arms -->
+        <ellipse cx="22" cy="95"  rx="12" ry="20" fill="url(#bodyM)" transform="rotate(-18 22 95)"/>
+        <ellipse cx="98" cy="95"  rx="12" ry="20" fill="url(#bodyM)" transform="rotate(18 98 95)"/>
+
+        <!-- Legs -->
+        <ellipse cx="44" cy="132" rx="13" ry="10" fill="#b07850"/>
+        <ellipse cx="76" cy="132" rx="13" ry="10" fill="#b07850"/>
+
+        <!-- Ears -->
+        <ellipse cx="30" cy="44" rx="16" ry="15" fill="url(#earM)"/>
+        <ellipse cx="30" cy="44" rx="9"  ry="8"  fill="#e0a070" opacity="0.7"/>
+        <ellipse cx="90" cy="44" rx="16" ry="15" fill="url(#earM)"/>
+        <ellipse cx="90" cy="44" rx="9"  ry="8"  fill="#e0a070" opacity="0.7"/>
+
+        <!-- Head -->
+        <ellipse cx="60" cy="62" rx="34" ry="32" fill="url(#faceM)"/>
+
+        <!-- Moonlight highlight on head -->
+        <ellipse cx="45" cy="48" rx="16" ry="10" fill="rgba(255,248,220,0.18)" transform="rotate(-15 45 48)"/>
+
+        <!-- Cheek blush -->
+        <ellipse cx="38" cy="70" rx="10" ry="7" fill="url(#blushM)"/>
+        <ellipse cx="82" cy="70" rx="10" ry="7" fill="url(#blushM)"/>
+
+        <!-- Eyes -->
+        <ellipse cx="44" cy="60" rx="7.5" ry="8" fill="url(#eyeM)"/>
+        <ellipse cx="76" cy="60" rx="7.5" ry="8" fill="url(#eyeM)"/>
+        <!-- Eye shimmer -->
+        <ellipse cx="41" cy="57" rx="2.5" ry="2.5" fill="rgba(255,240,180,0.95)"/>
+        <ellipse cx="73" cy="57" rx="2.5" ry="2.5" fill="rgba(255,240,180,0.95)"/>
+        <!-- Eye glow ring -->
+        <ellipse cx="44" cy="60" rx="7.5" ry="8" fill="none" stroke="rgba(255,200,80,0.3)" stroke-width="1.5"/>
+        <ellipse cx="76" cy="60" rx="7.5" ry="8" fill="none" stroke="rgba(255,200,80,0.3)" stroke-width="1.5"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="60" cy="74" rx="14" ry="10" fill="#d9a070" opacity="0.8"/>
+        <!-- Nose -->
+        <ellipse cx="60" cy="69" rx="6" ry="4.5" fill="url(#noseM)"/>
+        <!-- Smile -->
+        <path d="M53,77 Q60,84 67,77" stroke="#7a4030" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <!-- Scarf / little accessory -->
+        <path d="M28,88 Q60,96 92,88" stroke="#c05060" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/>
+        <path d="M28,88 Q60,96 92,88" stroke="#e07080" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <!-- Bear Dani -->
+    <div class="bear-container" id="bear-dani">
+      <span class="bear-label">Dani 🌷</span>
+      <svg class="bear-svg" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bodyD" cx="45%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#f0c8a0"/>
+            <stop offset="60%" stop-color="#d8a878"/>
+            <stop offset="100%" stop-color="#b07848"/>
+          </radialGradient>
+          <radialGradient id="bellyD" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#fce8c8"/>
+            <stop offset="100%" stop-color="#f0c898"/>
+          </radialGradient>
+          <radialGradient id="faceD" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f5d0a8"/>
+            <stop offset="100%" stop-color="#d09870"/>
+          </radialGradient>
+          <radialGradient id="earD" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stop-color="#f0c090"/>
+            <stop offset="100%" stop-color="#b08060"/>
+          </radialGradient>
+          <radialGradient id="blushD" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="rgba(255,140,160,0.75)"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </radialGradient>
+          <radialGradient id="noseD" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="#7a4050"/>
+            <stop offset="100%" stop-color="#4a2030"/>
+          </radialGradient>
+          <radialGradient id="eyeD" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#3a2848"/>
+            <stop offset="60%" stop-color="#1e1030"/>
+            <stop offset="100%" stop-color="#100820"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Shadow -->
+        <ellipse cx="60" cy="138" rx="36" ry="6" fill="rgba(0,0,0,0.4)"/>
+
+        <!-- Body -->
+        <ellipse cx="60" cy="100" rx="38" ry="42" fill="url(#bodyD)"/>
+        <!-- Belly -->
+        <ellipse cx="60" cy="108" rx="22" ry="26" fill="url(#bellyD)" opacity="0.85"/>
+
+        <!-- Arms -->
+        <ellipse cx="22" cy="95"  rx="12" ry="20" fill="url(#bodyD)" transform="rotate(-18 22 95)"/>
+        <ellipse cx="98" cy="95"  rx="12" ry="20" fill="url(#bodyD)" transform="rotate(18 98 95)"/>
+
+        <!-- Legs -->
+        <ellipse cx="44" cy="132" rx="13" ry="10" fill="#c09060"/>
+        <ellipse cx="76" cy="132" rx="13" ry="10" fill="#c09060"/>
+
+        <!-- Ears -->
+        <ellipse cx="30" cy="44" rx="16" ry="15" fill="url(#earD)"/>
+        <ellipse cx="30" cy="44" rx="9"  ry="8"  fill="#f0c090" opacity="0.7"/>
+        <ellipse cx="90" cy="44" rx="16" ry="15" fill="url(#earD)"/>
+        <ellipse cx="90" cy="44" rx="9"  ry="8"  fill="#f0c090" opacity="0.7"/>
+
+        <!-- Little flower on ear -->
+        <circle cx="30" cy="37" r="5" fill="#e86090"/>
+        <circle cx="30" cy="37" r="2.5" fill="#ffeecc"/>
+        <circle cx="25" cy="33" r="3.5" fill="#f080a0"/>
+        <circle cx="35" cy="33" r="3.5" fill="#f080a0"/>
+        <circle cx="25" cy="42" r="3"   fill="#f080a0"/>
+        <circle cx="35" cy="42" r="3"   fill="#f080a0"/>
+
+        <!-- Head -->
+        <ellipse cx="60" cy="62" rx="34" ry="32" fill="url(#faceD)"/>
+
+        <!-- Moonlight highlight -->
+        <ellipse cx="45" cy="48" rx="16" ry="10" fill="rgba(255,248,220,0.22)" transform="rotate(-15 45 48)"/>
+
+        <!-- Cheek blush -->
+        <ellipse cx="38" cy="70" rx="10" ry="7" fill="url(#blushD)"/>
+        <ellipse cx="82" cy="70" rx="10" ry="7" fill="url(#blushD)"/>
+
+        <!-- Eyes (bigger, more doe-like) -->
+        <ellipse cx="43" cy="59" rx="8.5" ry="9.5" fill="url(#eyeD)"/>
+        <ellipse cx="77" cy="59" rx="8.5" ry="9.5" fill="url(#eyeD)"/>
+        <!-- Eye shimmer -->
+        <ellipse cx="40" cy="56" rx="3"   ry="3"   fill="rgba(255,240,200,0.95)"/>
+        <ellipse cx="74" cy="56" rx="3"   ry="3"   fill="rgba(255,240,200,0.95)"/>
+        <ellipse cx="47" cy="63" rx="1.2" ry="1.2" fill="rgba(255,255,255,0.6)"/>
+        <ellipse cx="81" cy="63" rx="1.2" ry="1.2" fill="rgba(255,255,255,0.6)"/>
+        <!-- Eye glow -->
+        <ellipse cx="43" cy="59" rx="8.5" ry="9.5" fill="none" stroke="rgba(200,150,255,0.3)" stroke-width="1.5"/>
+        <ellipse cx="77" cy="59" rx="8.5" ry="9.5" fill="none" stroke="rgba(200,150,255,0.3)" stroke-width="1.5"/>
+
+        <!-- Muzzle -->
+        <ellipse cx="60" cy="74" rx="14" ry="10" fill="#e0b080" opacity="0.8"/>
+        <!-- Nose -->
+        <ellipse cx="60" cy="69" rx="6" ry="4.5" fill="url(#noseD)"/>
+        <!-- Smile -->
+        <path d="M53,78 Q60,86 67,78" stroke="#8a3848" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <!-- Bow / ribbon -->
+        <path d="M42,87 Q60,94 78,87" fill="none" stroke="#d06080" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+        <ellipse cx="60" cy="89" rx="5" ry="4" fill="#f090b0"/>
+        <!-- bow loops -->
+        <path d="M52,86 Q47,78 42,83" fill="#f090b0" stroke="none"/>
+        <path d="M68,86 Q73,78 78,83" fill="#f090b0" stroke="none"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div id="controls">
+    <button class="btn" id="btn-hug">Abracito 🧸</button>
+    <button class="btn" id="btn-stars">Lluvia de estrellas ✨</button>
+    <button class="btn" id="btn-moon">Toca la luna 🌙</button>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  STARS CANVAS
+// ══════════════════════════════════════
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, stars = [], shootingStars = [];
+
+function resizeCanvas() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  generateStars();
+}
+
+function generateStars() {
+  stars = [];
+  const count = Math.floor(W * H / 2800);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.68,
+      r: Math.random() * 1.5 + 0.2,
+      alpha: Math.random() * 0.7 + 0.3,
+      twinkleSpeed: Math.random() * 0.015 + 0.005,
+      twinklePhase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.15 ? `rgba(200,220,255,` : `rgba(255,248,220,`
+    });
+  }
+}
+
+let animFrame;
+function renderStars(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const twinkle = s.alpha * (0.6 + 0.4 * Math.sin(t * s.twinkleSpeed + s.twinklePhase));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `${s.color}${twinkle.toFixed(2)})`;
+    ctx.fill();
+    // Glow for bright stars
+    if (s.r > 1.2) {
+      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
+      g.addColorStop(0, `${s.color}${(twinkle * 0.5).toFixed(2)})`);
+      g.addColorStop(1, `${s.color}0)`);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+  }
+
+  // Auto shooting stars
+  if (Math.random() < 0.0025) launchAutoShootingStar();
+
+  // Draw shooting stars
+  shootingStars = shootingStars.filter(ss => ss.life > 0);
+  for (const ss of shootingStars) {
+    ss.x += ss.vx;
+    ss.y += ss.vy;
+    ss.life -= 1;
+    const alpha = Math.min(ss.life / 20, 1) * ss.maxAlpha;
+    const tailLen = ss.speed * 18;
+    const grd = ctx.createLinearGradient(ss.x - ss.vx * tailLen, ss.y - ss.vy * tailLen, ss.x, ss.y);
+    grd.addColorStop(0, `rgba(255,255,255,0)`);
+    grd.addColorStop(0.8, `rgba(255,248,200,${(alpha * 0.6).toFixed(2)})`);
+    grd.addColorStop(1, `rgba(255,255,255,${alpha.toFixed(2)})`);
+    ctx.beginPath();
+    ctx.moveTo(ss.x - ss.vx * tailLen, ss.y - ss.vy * tailLen);
+    ctx.lineTo(ss.x, ss.y);
+    ctx.strokeStyle = grd;
+    ctx.lineWidth = ss.width;
+    ctx.stroke();
+  }
+
+  animFrame = requestAnimationFrame(renderStars);
+}
+
+function launchAutoShootingStar() {
+  const angle = (Math.random() * 30 + 20) * Math.PI / 180;
+  const speed = Math.random() * 5 + 3;
+  shootingStars.push({
+    x: Math.random() * W * 0.8,
+    y: Math.random() * H * 0.3,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed,
+    speed,
+    life: Math.random() * 30 + 25,
+    maxAlpha: Math.random() * 0.7 + 0.3,
+    width: Math.random() * 1.5 + 0.5
+  });
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+requestAnimationFrame(renderStars);
+
+// ══════════════════════════════════════
+//  TULIPS – rendered dynamically in SVG
+// ══════════════════════════════════════
+(function drawTulips() {
+  const field = document.getElementById('tulip-field');
+  const colors = [
+    ['#f0aacb','#c0547a'],
+    ['#e8c0d8','#a0405e'],
+    ['#f5dba0','#c89040'],
+    ['#d0d8ff','#7080c0'],
+    ['#ffc0d8','#e06090'],
+    ['#f0e8c0','#b0a050'],
+  ];
+  const count = 80;
+  let svgContent = '';
+
+  for (let i = 0; i < count; i++) {
+    const x = (i / count) * 1440 + (Math.random() - 0.5) * 18;
+    const y = 130 + Math.random() * 30;
+    const height = 35 + Math.random() * 25;
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    const scale = 0.7 + Math.random() * 0.6;
+    const lean = (Math.random() - 0.5) * 10;
+    const pw = 8 * scale, ph = 14 * scale;
+    const moonAlpha = (0.3 + 0.7 * (1 - Math.abs(x - 720) / 720)).toFixed(2);
+
+    // Stem
+    svgContent += `<line x1="${x}" y1="${y}" x2="${x + lean}" y2="${y - height}" stroke="#1a5a20" stroke-width="${1.2 * scale}" opacity="0.85"/>`;
+    // Left leaf
+    svgContent += `<path d="M${x},${y - height * 0.5} Q${x - 12 * scale},${y - height * 0.6} ${x - 8 * scale},${y - height * 0.7}" stroke="#1a6022" stroke-width="${1.5 * scale}" fill="none" opacity="0.7"/>`;
+    // Petals (3 petals arranged)
+    const bx = x + lean, by = y - height;
+    // Left petal
+    svgContent += `<ellipse cx="${bx - pw * 0.6}" cy="${by - ph * 0.3}" rx="${pw * 0.7}" ry="${ph * 0.85}" fill="${c[0]}" opacity="${moonAlpha}" transform="rotate(-18,${bx - pw * 0.6},${by - ph * 0.3})"/>`;
+    // Right petal
+    svgContent += `<ellipse cx="${bx + pw * 0.6}" cy="${by - ph * 0.3}" rx="${pw * 0.7}" ry="${ph * 0.85}" fill="${c[0]}" opacity="${moonAlpha}" transform="rotate(18,${bx + pw * 0.6},${by - ph * 0.3})"/>`;
+    // Center petal
+    svgContent += `<ellipse cx="${bx}" cy="${by - ph * 0.55}" rx="${pw * 0.65}" ry="${ph}" fill="${c[1]}" opacity="${moonAlpha}"/>`;
+    // Shimmer
+    svgContent += `<ellipse cx="${bx}" cy="${by - ph * 0.7}" rx="${pw * 0.25}" ry="${ph * 0.3}" fill="rgba(255,248,220,0.2)" transform="rotate(-10,${bx},${by - ph * 0.7})"/>`;
+  }
+  field.innerHTML = svgContent;
+})();
+
+// ══════════════════════════════════════
+//  AMBIENT PARTICLES
+// ══════════════════════════════════════
+(function spawnParticles() {
+  const scene = document.getElementById('scene');
+  function spawn() {
+    const p = document.createElement('div');
+    p.className = 'ambient-particle';
+    const size = Math.random() * 3 + 1;
+    const startX = Math.random() * 100;
+    const startY = 40 + Math.random() * 50;
+    const driftY = -(Math.random() * 80 + 40);
+    const driftX = (Math.random() - 0.5) * 60;
+    const dur = Math.random() * 8 + 6;
+    Object.assign(p.style, {
+      width: size + 'px', height: size + 'px',
+      left: startX + '%', top: startY + '%',
+      '--drift-y': driftY + 'px',
+      '--drift-x': driftX + 'px',
+      animationDuration: dur + 's',
+      animationDelay: Math.random() * 4 + 's',
+      opacity: 0,
+      background: `rgba(${180 + Math.random()*60},${200 + Math.random()*40},${240 + Math.random()*15},${0.3 + Math.random()*0.4})`
+    });
+    scene.appendChild(p);
+    setTimeout(() => p.remove(), (dur + 4) * 1000);
+  }
+  setInterval(spawn, 600);
+  for (let i = 0; i < 12; i++) setTimeout(spawn, i * 300);
+})();
+
+// ══════════════════════════════════════
+//  HUG BUTTON
+// ══════════════════════════════════════
+let isHugging = false;
+let heartInterval = null;
+
+document.getElementById('btn-hug').addEventListener('click', () => {
+  const stage = document.getElementById('bears-stage');
+  isHugging = !isHugging;
+  stage.classList.toggle('hugging', isHugging);
+
+  const btn = document.getElementById('btn-hug');
+  btn.textContent = isHugging ? 'Separar 🌷' : 'Abracito 🧸';
+
+  if (isHugging) {
+    setTimeout(() => spawnHearts(), 1200);
+    heartInterval = setInterval(spawnHearts, 2000);
+  } else {
+    clearInterval(heartInterval);
+  }
+});
+
+function spawnHearts() {
+  const scene = document.getElementById('scene');
+  const sceneRect = scene.getBoundingClientRect();
+  const stageEl = document.getElementById('bears-stage');
+  const stageBottom = stageEl.getBoundingClientRect().bottom;
+  const relBottom = stageBottom - sceneRect.top;
+
+  const emojis = ['💗','💖','💕','❤️','✨','🌸'];
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'heart-particle';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const cx = 45 + Math.random() * 12; // centered around bears
+      h.style.left = cx + '%';
+      h.style.top  = (relBottom - 80 + (Math.random() - 0.5) * 40) + 'px';
+      h.style.animationDuration = (2 + Math.random()) + 's';
+      h.style.fontSize = (12 + Math.random() * 14) + 'px';
+      scene.appendChild(h);
+      setTimeout(() => h.remove(), 3500);
+    }, i * 180);
+  }
+}
+
+// ══════════════════════════════════════
+//  STAR RAIN BUTTON
+// ══════════════════════════════════════
+let starRainActive = false;
+document.getElementById('btn-stars').addEventListener('click', () => {
+  if (starRainActive) return;
+  starRainActive = true;
+  const btn = document.getElementById('btn-stars');
+  btn.textContent = '✨ cayendo...';
+  btn.style.pointerEvents = 'none';
+
+  const scene = document.getElementById('scene');
+  let count = 0;
+  const total = 80;
+
+  const interval = setInterval(() => {
+    if (count >= total) {
+      clearInterval(interval);
+      setTimeout(() => {
+        starRainActive = false;
+        btn.textContent = 'Lluvia de estrellas ✨';
+        btn.style.pointerEvents = '';
+      }, 1500);
+      return;
+    }
+
+    const s = document.createElement('div');
+    s.className = 'star-rain';
+    const x = Math.random() * 100;
+    const size = Math.random() * 4 + 1;
+    const fallDist = (40 + Math.random() * 55) + 'vh';
+    const dur = Math.random() * 2 + 1;
+    const delay = Math.random() * 0.5;
+    Object.assign(s.style, {
+      left: x + '%',
+      top: Math.random() * 20 + '%',
+      width: size + 'px', height: size + 'px',
+      '--fall-dist': fallDist,
+      animationDuration: dur + 's',
+      animationDelay: delay + 's',
+      boxShadow: `0 0 ${size * 3}px rgba(255,248,200,0.8)`
+    });
+    scene.appendChild(s);
+    setTimeout(() => s.remove(), (dur + delay + 0.5) * 1000);
+
+    // Occasional sparkle
+    if (Math.random() < 0.3) {
+      const sp = document.createElement('div');
+      sp.className = 'sparkle';
+      Object.assign(sp.style, {
+        left: (x + (Math.random()-0.5)*8) + '%',
+        top: (Math.random() * 60) + '%',
+        transform: `scale(${0.8 + Math.random()*1.5})`,
+        animationDelay: delay + 's'
+      });
+      scene.appendChild(sp);
+      setTimeout(() => sp.remove(), 2000);
+    }
+
+    count++;
+  }, 40);
+
+  // Extra burst of shooting stars on canvas
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => launchAutoShootingStar(), i * 180);
+  }
+});
+
+// ══════════════════════════════════════
+//  MOON TOUCH
+// ══════════════════════════════════════
+const phrases = [
+  "Manu cruzaría galaxias enteras por ti 🌌",
+  "Ni todas las estrellas compiten\ncon tu brillo ✨",
+  "Tu sonrisa convierte\nla noche en hogar 🌙",
+  "Ni la distancia interestelar haría\ndesaparecer mi amor por ti ❤️"
+];
+let phraseIndex = 0;
+let phraseVisible = false;
+let phraseCooldown = false;
+const phraseEl = document.getElementById('moon-phrase');
+
+document.getElementById('moon-wrap').addEventListener('click', () => {
+  if (phraseCooldown) return;
+  phraseCooldown = true;
+
+  if (phraseVisible) {
+    phraseEl.classList.remove('visible');
+    phraseVisible = false;
+    setTimeout(() => phraseCooldown = false, 700);
+  } else {
+    phraseEl.textContent = phrases[phraseIndex % phrases.length];
+    phraseIndex++;
+    phraseEl.classList.add('visible');
+    phraseVisible = true;
+
+    // Sparkle burst around moon
+    const moonRect = document.getElementById('moon').getBoundingClientRect();
+    const sceneRect = document.getElementById('scene').getBoundingClientRect();
+    for (let i = 0; i < 8; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'sparkle';
+      const angle = (i / 8) * Math.PI * 2;
+      const dist = 40 + Math.random() * 30;
+      const cx = moonRect.left - sceneRect.left + moonRect.width/2 + Math.cos(angle) * dist;
+      const cy = moonRect.top  - sceneRect.top  + moonRect.height/2 + Math.sin(angle) * dist;
+      Object.assign(sp.style, {
+        left: cx + 'px', top: cy + 'px',
+        animationDelay: (i * 0.08) + 's',
+        transform: `scale(${0.8 + Math.random()*1.2})`
+      });
+      document.getElementById('scene').appendChild(sp);
+      setTimeout(() => sp.remove(), 2000);
+    }
+
+    setTimeout(() => {
+      phraseEl.classList.remove('visible');
+      phraseVisible = false;
+      setTimeout(() => phraseCooldown = false, 700);
+    }, 4500);
+  }
+});
+
+// Also wire button
+document.getElementById('btn-moon').addEventListener('click', () => {
+  document.getElementById('moon-wrap').click();
+});
+
+// ══════════════════════════════════════
+//  PARALLAX ON MOUSE MOVE
+// ══════════════════════════════════════
+document.addEventListener('mousemove', (e) => {
+  const xRatio = (e.clientX / window.innerWidth  - 0.5);
+  const yRatio = (e.clientY / window.innerHeight - 0.5);
+
+  document.getElementById('moon-wrap').style.transform =
+    `translateX(calc(-50% + ${xRatio * 12}px)) translateY(${yRatio * 8}px)`;
+  document.getElementById('moon-light').style.transform =
+    `translateX(calc(-50% + ${xRatio * 20}px))`;
+  document.getElementById('mountains').style.transform =
+    `translateX(${xRatio * 14}px)`;
+  document.getElementById('trees').style.transform =
+    `translateX(${xRatio * 22}px)`;
+  document.getElementById('tulips').style.transform =
+    `translateX(${xRatio * 30}px)`;
+});
+</script>
+</body>
+</html>
